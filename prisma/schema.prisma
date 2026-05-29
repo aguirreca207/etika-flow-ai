@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  AGENT
+  VIEWER
+}
+
+enum LeadStage {
+  NEW_LEAD
+  CONTACTED
+  QUOTE_SENT
+  PENDING_DOCUMENTS
+  FOLLOW_UP
+  IN_PROCESS
+  ACTIVE
+  CLOSED
+}
+
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  passwordHash  String?
+  role          Role           @default(AGENT)
+  clients       Client[]       @relation("ClientOwner")
+  activities    Activity[]
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Client {
+  id                String            @id @default(cuid())
+  name              String
+  email             String            @unique
+  phone             String
+  product           String            @default("ACA")
+  immigrationStatus String?
+  policyStatus      String            @default("Needs quote")
+  stage             LeadStage         @default(NEW_LEAD)
+  priority          Priority          @default(MEDIUM)
+  revenue           Decimal           @default(0)
+  probability       Int               @default(25)
+  nextAction        String            @default("Complete intake and verify eligibility")
+  risk              String            @default("New client needs intake verification.")
+  tags              String[]
+  lastTouch         String            @default("Just now")
+  ownerId           String
+  owner             User              @relation("ClientOwner", fields: [ownerId], references: [id])
+  policies          Policy[]
+  immigrationCases  ImmigrationCase[]
+  notes             Note[]
+  activities        Activity[]
+  tasks             Task[]
+  reminders         Reminder[]
+  documents         Document[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
+
+model Policy {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  carrier   String
+  product   String
+  premium   Decimal
+  status    String
+  startsAt  DateTime?
+  renewsAt  DateTime?
+  createdAt DateTime @default(now())
+}
+
+model ImmigrationCase {
+  id          String   @id @default(cuid())
+  clientId    String
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  caseType    String
+  receiptNo   String?
+  status      String
+  deadlineAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  body      String
+  tags      String[]
+  createdAt DateTime @default(now())
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  clientId  String?
+  client    Client?  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  metadata  Json?
+  createdAt DateTime @default(now())
+}
+
+model Task {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  title     String
+  status    String   @default("open")
+  priority  Priority @default(MEDIUM)
+  dueAt     DateTime?
+  createdAt DateTime @default(now())
+}
+
+model Reminder {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  channel   String
+  message   String
+  sendAt    DateTime
+  sentAt    DateTime?
+  createdAt DateTime @default(now())
+}
+
+model Document {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  name      String
+  category  String
+  status    String
+  url       String?
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+}
+
+model Automation {
+  id        String   @id @default(cuid())
+  name      String
+  trigger   String
+  action    String
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+}

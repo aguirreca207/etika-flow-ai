@@ -1,26 +1,209 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #070b14;
+  --foreground: #f9fafb;
+  --surface: #111827;
+  --muted: #9ca3af;
+  --primary: #176a74;
+  --secondary: #43b8ba;
+  --accent: #eb6e25;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Inter", "Satoshi", "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "SFMono-Regular", "Roboto Mono", Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
 body {
+  margin: 0;
+  overflow-x: hidden;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Inter", "Satoshi", "Montserrat", ui-sans-serif, system-ui, sans-serif;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.panel {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 8px;
+  background: linear-gradient(145deg, rgb(17 24 39 / 0.84), rgb(7 11 20 / 0.7));
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  backdrop-filter: blur(18px);
+}
+
+.hero-panel {
+  position: relative;
+}
+
+.hero-panel::before {
+  background: linear-gradient(120deg, transparent, rgb(67 184 186 / 0.28), transparent);
+  content: "";
+  height: 1px;
+  inset: 0 0 auto;
+  position: absolute;
+}
+
+.eyebrow {
+  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+}
+
+.section-title {
+  color: white;
+  font-size: clamp(1.2rem, 1.4vw, 1.6rem);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.primary-button,
+.secondary-button,
+.command-button,
+.icon-button,
+.quick-action {
+  align-items: center;
+  border-radius: 8px;
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 650;
+  justify-content: center;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.primary-button {
+  background: linear-gradient(135deg, var(--secondary), var(--primary));
+  color: #041316;
+  padding: 0.65rem 0.95rem;
+  box-shadow: 0 14px 34px rgb(67 184 186 / 0.22);
+}
+
+.secondary-button,
+.command-button,
+.icon-button,
+.quick-action {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.055);
+  color: #e5e7eb;
+  padding: 0.65rem 0.85rem;
+}
+
+.command-button {
+  min-width: 116px;
+}
+
+.quick-action {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.field {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.06);
+  color: #f9fafb;
+  font-size: 13px;
+  min-height: 42px;
+  outline: none;
+  padding: 0.65rem 0.8rem;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.field::placeholder {
+  color: #6b7280;
+}
+
+.field:focus {
+  border-color: rgb(67 184 186 / 0.55);
+  background: rgb(255 255 255 / 0.085);
+}
+
+.field option {
+  background: #111827;
+  color: #f9fafb;
+}
+
+button:disabled,
+.primary-button:disabled,
+.secondary-button:disabled,
+.quick-action:disabled,
+.icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  transform: none;
+}
+
+.primary-button:hover,
+.secondary-button:hover,
+.command-button:hover,
+.icon-button:hover,
+.quick-action:hover,
+.client-card:hover {
+  border-color: rgb(67 184 186 / 0.42);
+  transform: translateY(-1px);
+}
+
+.client-card {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.035));
+  padding: 0.85rem;
+  min-height: 178px;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.kanban-board {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  max-width: 100%;
+}
+
+.kanban-column {
+  background: rgb(255 255 255 / 0.035);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 8px;
+  min-height: 244px;
+  min-width: 0;
+  padding: 0.75rem;
+}
+
+@media (min-width: 1280px) {
+  .kanban-board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1720px) {
+  .kanban-board {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .panel {
+    border-radius: 8px;
+  }
+
+  .command-button {
+    min-width: auto;
+  }
 }
