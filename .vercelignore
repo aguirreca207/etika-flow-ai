@@ -1,0 +1,8 @@
+.env
+.env.*
+.next
+node_modules
+playwright-report
+test-results
+public/uploads/*
+!public/uploads/.gitkeep
